@@ -1,0 +1,14 @@
+2026-11-26T23:10:44.829674+02:00 version: 0.7.0-dev (build 11901, commit 5320c87ff)
+built with AppleClang 21.0.0.21000101 for Darwin arm64
+$ bin/llama-b11901/llama-server --model models/MiniCPM-OCR-1_0-Q8_0.gguf --mmproj models/mmproj-model-f16-4x.gguf --model-draft models/dspark-MiniCPM-OCR-1_0-Q8_0.gguf --spec-type draft-dspark --spec-draft-n-max 15 --n-gpu-layers 99 --gpu-layers-draft 99 --flash-attn on --ctx-size 8192 --parallel 1 --host 127.0.0.1 --port 18523 --alias minicpm-ocr --jinja --reasoning off
+PID 34948; health ok; minicpm-ocr listed
+$ /opt/homebrew/opt/python@3.15/bin/python3.15 release_pixel_check.py fixtures/native-2.7.1.png --expect 2.7.1 --url http://127.0.0.1:18523/v1/chat/completions
+{"result": "pass", "reason": "both OCRs agree; observed version matches expected", "observed": "2.7.1", "expected": "2.7.1", "engines": {"minicpm_raw": "2.7.1", "minicpm": "2.7.1", "tesseract_raw": "Release 2.7.1", "tesseract": "2.7.1"}}
+exit=0
+$ /opt/homebrew/opt/python@3.15/bin/python3.15 release_pixel_check.py fixtures/native-2.6.9.png --expect 2.7.1 --url http://127.0.0.1:18523/v1/chat/completions
+{"result": "fail", "reason": "version mismatch (verified by both OCRs)", "observed": "2.6.9", "expected": "2.7.1", "engines": {"minicpm_raw": "2.6.9", "minicpm": "2.6.9", "tesseract_raw": "Release 2.6.9", "tesseract": "2.6.9"}}
+exit=1
+$ /opt/homebrew/opt/python@3.15/bin/python3.15 release_pixel_check.py fixtures/no-version.png --expect 20.0.0 --url http://127.0.0.1:18523/v1/chat/completions
+{"result": "fail", "reason": "tesseract: missing", "observed": null, "expected": "20.0.0", "engines": {"minicpm_raw": "20.0.0", "minicpm": "20.0.0", "tesseract_raw": "RELEASE", "tesseract": "missing"}}
+exit=2
+Own server PID 34948 stopped (status 0)

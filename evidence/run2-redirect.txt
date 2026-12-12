@@ -1,0 +1,5 @@
+$ python3 redirect_trap.py &   # 127.0.0.1:18500, answers POST with 302
+trap got POST, bytes: 9127
+$ python3 release_pixel_check.py fixtures/native-2.7.1.png --expect 2.7.1 --url http://127.0.0.1:18500/v1/chat/completions --timeout 10
+{"result": "fail", "reason": "minicpm service unreachable or bad response: HTTP Error 302: Found", "observed": null, "expected": "2.7.1", "engines": {}}
+exit=2

@@ -1,0 +1,15 @@
+$ python3 release_gate_agent.py fixtures/native-2.7.1.png --expect 2.7.1 --url http://127.0.0.1:18499/v1/chat/completions
+{"agent": "release-gate-agent", "goal": "confirm or block a software release from local visual evidence", "plan": ["validate the requested release version and loopback OCR endpoint", "read the image with MiniCPM-OCR 1.0", "corroborate the same bytes with independent Tesseract OCR", "confirm only exact agreement; otherwise block the release"], "local_model_role": "MiniCPM-OCR 1.0 performs the primary visual recognition inside a loopback-only verification step", "exit_code": 0, "evidence": {"result": "pass", "reason": "both OCRs agree; observed version matches expected", "observed": "2.7.1", "expected": "2.7.1", "engines": {"minicpm_raw": "2.7.1", "minicpm": "2.7.1", "tesseract_raw": "Release 2.7.1", "tesseract": "2.7.1"}}, "decision": "allow", "action": "confirm_release", "human_review_required": false, "decision_reason": "both local OCR engines agree with the expected version"}
+
+exit=0 (wanted 0)
+
+$ python3 release_gate_agent.py fixtures/native-2.6.9.png --expect 2.7.1 --url http://127.0.0.1:18499/v1/chat/completions
+{"agent": "release-gate-agent", "goal": "confirm or block a software release from local visual evidence", "plan": ["validate the requested release version and loopback OCR endpoint", "read the image with MiniCPM-OCR 1.0", "corroborate the same bytes with independent Tesseract OCR", "confirm only exact agreement; otherwise block the release"], "local_model_role": "MiniCPM-OCR 1.0 performs the primary visual recognition inside a loopback-only verification step", "exit_code": 1, "evidence": {"result": "fail", "reason": "version mismatch (verified by both OCRs)", "observed": "2.6.9", "expected": "2.7.1", "engines": {"minicpm_raw": "2.6.9", "minicpm": "2.6.9", "tesseract_raw": "Release 2.6.9", "tesseract": "2.6.9"}}, "decision": "deny", "action": "block_stale_release", "human_review_required": false, "decision_reason": "both local OCR engines verified a different version"}
+
+exit=1 (wanted 1)
+
+$ python3 release_gate_agent.py fixtures/native-no-version.png --expect 2023.04.05 --url http://127.0.0.1:18499/v1/chat/completions
+{"agent": "release-gate-agent", "goal": "confirm or block a software release from local visual evidence", "plan": ["validate the requested release version and loopback OCR endpoint", "read the image with MiniCPM-OCR 1.0", "corroborate the same bytes with independent Tesseract OCR", "confirm only exact agreement; otherwise block the release"], "local_model_role": "MiniCPM-OCR 1.0 performs the primary visual recognition inside a loopback-only verification step", "exit_code": 2, "evidence": {"result": "fail", "reason": "tesseract: missing", "observed": null, "expected": "2023.04.05", "engines": {"minicpm_raw": "2023.04.05", "minicpm": "2023.04.05", "tesseract_raw": "Release", "tesseract": "missing"}}, "decision": "deny", "action": "block_unverified_release", "human_review_required": true, "decision_reason": "the release could not be verified safely"}
+
+exit=2 (wanted 2)
+
